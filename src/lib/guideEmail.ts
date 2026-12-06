@@ -8,9 +8,11 @@ import { siteUrl } from "@/lib/siteUrl";
 export const GUIDE_PATH = "/guias/el-mapa-para-volver-al-ruedo.pdf";
 const INSTAGRAM_URL = "https://www.instagram.com/lovemodepod/";
 
-/* The PDF link points at the site the form was sent from, so a test on a preview
-   deployment links to that preview's copy; anything unexpected uses the live site. */
+/* On the live site the PDF link is always lovemodepod.com: the project's other
+   addresses (*.vercel.app) sit behind Vercel's login. Only a test on a preview
+   deployment (or locally) links to its own copy, so the test checks that copy. */
 export function guideUrl(host: string | null, proto: string | null) {
+  if (process.env.VERCEL_ENV === "production") return `${siteUrl}${GUIDE_PATH}`;
   const trusted = host && /^(?:[\w-]+\.)*(?:lovemodepod\.com|vercel\.app)$|^localhost(?::\d+)?$/.test(host);
   const origin = trusted ? `${proto === "http" ? "http" : "https"}://${host}` : siteUrl;
   return `${origin}${GUIDE_PATH}`;
