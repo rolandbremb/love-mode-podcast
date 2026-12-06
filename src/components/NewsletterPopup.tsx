@@ -19,7 +19,7 @@ const SCROLL_DEPTH = 0.6;
 const QUIET_DAYS = 30;
 
 // Pages that already ask for something, or where a pop-up would get in the way
-const QUIET_PATHS = ["/lista", "/confirmed", "/privacy", "/apply", "/collaborate"];
+const QUIET_PATHS = ["/lista", "/volver-al-ruedo", "/confirmed", "/privacy", "/apply", "/collaborate"];
 
 function read(storage: () => Storage, key: string) {
   try {

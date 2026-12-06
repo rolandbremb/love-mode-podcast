@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import EpisodeCard from "@/components/EpisodeCard";
 import JsonLd from "@/components/JsonLd";
 import NewsletterForm from "@/components/forms/NewsletterForm";
+import { ArrowIcon } from "@/components/postal/ArrowLink";
 import { BrokenHeart, CoffeeDate, Rings, Sailboat } from "@/components/postal/Doodles";
 import PageHeader from "@/components/postal/PageHeader";
 import { Link } from "@/i18n/navigation";
@@ -73,6 +74,9 @@ export default async function JourneyStopPage({ params }: { params: Params }) {
   const settings = await getSiteSettings({ locale });
   const episodes = stopEpisodes(await getAllEpisodes(settings?.podcastRssUrl), data.keywords, data.stop.search);
   const Doodle = stopDoodles[data.index % stopDoodles.length];
+  // The free guide is in Spanish, so its banner shows on the Spanish page only
+  const guideBanner = slug === "volviendo-al-ruedo" && locale === "es";
+  const tGuide = await getTranslations({ locale, namespace: "volverAlRuedo" });
 
   return (
     <div>
@@ -117,6 +121,15 @@ export default async function JourneyStopPage({ params }: { params: Params }) {
 
       {/* ===== THIS STOP'S EPISODES ===== */}
       <section className="page-container flex flex-col gap-8 pb-24 lg:pb-32">
+        {guideBanner && (
+          <Link
+            href="/volver-al-ruedo"
+            className="group flex items-center justify-between gap-4 rounded-md bg-tangerine px-6 py-5 text-lg font-semibold leading-snug transition-colors hover:bg-bubblegum sm:px-8 sm:text-xl"
+          >
+            {tGuide("banner")}
+            <ArrowIcon />
+          </Link>
+        )}
         <p className="text-[1.0625rem] font-semibold">{t("journeyEpisodes", { count: episodes.length })}</p>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {episodes.map((episode, index) => (

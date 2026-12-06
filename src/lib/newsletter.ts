@@ -1,7 +1,9 @@
 "use server";
 
+import { headers } from "next/headers";
 import { parsePhoneNumberFromString } from "libphonenumber-js/mobile";
 import type { FormState } from "@/lib/formActions";
+import { guideUrl, sendGuideEmail } from "@/lib/guideEmail";
 
 // Kit (kit.com): the "Web Love Mode" form collects every website signup and sends
 // the confirmation email; tags record which emails each person asked for.
@@ -17,8 +19,10 @@ const NEWSLETTER_INTERESTS = {
 const SOURCE_TAGS: Record<string, number> = {
   popup: 25644053, // Fuente: pop-up
   lista: 25644054, // Fuente: Esto apenas empieza
-  instagram: 26146812, // Fuente: Instagram (/lista?fuente=instagram, linked from ManyChat DMs)
+  instagram: 26146812, // Fuente: Instagram (?fuente=instagram, linked from ManyChat DMs)
 };
+// Asked for the free guide "El mapa para volver al ruedo" (and so joined the course waitlist)
+const GUIDE_TAG = 26946139; // lista-espera-VAR
 const WHATSAPP_CONSENT_TAG = 25644055; // WhatsApp: acepta mensajes
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -38,29 +42,33 @@ async function kit(path: string, body: Record<string, unknown>, apiKey: string) 
 }
 
 /* With an API key: create the subscriber as unconfirmed, add them to the form
-   (Kit then emails them to confirm) and tag their interests. */
+   (Kit then emails them to confirm) and tag their interests. Guide signups are
+   created already confirmed and skip the form, so Kit sends them no confirmation
+   email: the guide email the site sends is the only one they get. */
 async function subscribeWithApi(
   email: string,
   firstName: string,
   tags: number[],
   referrer: string,
   apiKey: string,
-  whatsapp?: string
+  { whatsapp, confirmed = false }: { whatsapp?: string; confirmed?: boolean } = {}
 ) {
   const created = await kit(
     "subscribers",
     {
       email_address: email,
       first_name: firstName || undefined,
-      state: "inactive",
+      state: confirmed ? "active" : "inactive",
       fields: whatsapp ? { whatsapp } : undefined,
     },
     apiKey
   );
   if (!created.ok) return created.status;
 
-  const added = await kit(`forms/${KIT_FORM_ID}/subscribers`, { email_address: email, referrer }, apiKey);
-  if (!added.ok) return added.status;
+  if (!confirmed) {
+    const added = await kit(`forms/${KIT_FORM_ID}/subscribers`, { email_address: email, referrer }, apiKey);
+    if (!added.ok) return added.status;
+  }
 
   // A missing tag shouldn't undo the signup, so tag failures are only logged
   await Promise.all(
@@ -105,19 +113,75 @@ export async function subscribeToNewsletter(formData: FormData): Promise<FormSta
     .map((value) => NEWSLETTER_INTERESTS[value as keyof typeof NEWSLETTER_INTERESTS])
     .filter(Boolean);
   const sourceTag = SOURCE_TAGS[field(formData, "source", 20)];
-  const tags = [...interests, ...(sourceTag ? [sourceTag] : []), ...(whatsapp ? [WHATSAPP_CONSENT_TAG] : [])];
+  // The "Volver al ruedo" box now also asks for the free guide
+  const wantsGuide = interests.includes(NEWSLETTER_INTERESTS.divorce);
+  const tags = [
+    ...interests,
+    ...(wantsGuide ? [GUIDE_TAG] : []),
+    ...(sourceTag ? [sourceTag] : []),
+    ...(whatsapp ? [WHATSAPP_CONSENT_TAG] : []),
+  ];
   const referrer = field(formData, "page", 300) || "https://lovemodepod.com";
 
+  let subscribed = false;
   try {
     const apiKey = process.env.KIT_API_KEY;
     if (apiKey) {
-      const status = await subscribeWithApi(email, firstName, tags, referrer, apiKey, whatsapp);
-      if (status === 200) return { status: "success" };
-      console.error(`Kit API signup failed with ${status}; trying the public form`);
+      const status = await subscribeWithApi(email, firstName, tags, referrer, apiKey, { whatsapp });
+      if (status === 200) subscribed = true;
+      else console.error(`Kit API signup failed with ${status}; trying the public form`);
     }
-    return (await subscribeWithForm(email, firstName)) ? { status: "success" } : { status: "error", reason: "failed" };
+    if (!subscribed) subscribed = await subscribeWithForm(email, firstName);
   } catch (error) {
     console.error("Kit signup failed", error);
+  }
+  if (!subscribed) return { status: "error", reason: "failed" };
+
+  // The signup already worked, so a failed guide email is only logged
+  if (wantsGuide) await sendGuide(email, firstName).catch((error) => console.error("Guide email failed", error));
+  return { status: "success" };
+}
+
+async function sendGuide(email: string, firstName: string) {
+  const request = await headers();
+  const host = request.get("x-forwarded-host") ?? request.get("host");
+  const sent = await sendGuideEmail(email, firstName, guideUrl(host, request.get("x-forwarded-proto")));
+  if (!sent) throw new Error("Resend isn't configured (RESEND_API_KEY)");
+}
+
+/* The /volver-al-ruedo page: the free guide, which also puts them on the course
+   waitlist. No confirmation step: they're added to Kit as confirmed and the site
+   emails them the guide straight away. The signup only counts as done once the
+   guide email is on its way, since that's what the page promises. */
+export async function requestGuide(formData: FormData): Promise<FormState> {
+  if (field(formData, "company_website")) return { status: "success" };
+
+  const email = field(formData, "email", 254).toLowerCase();
+  const firstName = field(formData, "name", 80);
+  if (!EMAIL_PATTERN.test(email)) return { status: "error", reason: "invalid" };
+
+  const tags = [GUIDE_TAG, NEWSLETTER_INTERESTS.divorce];
+  if (field(formData, "source", 20) === "instagram") tags.push(SOURCE_TAGS.instagram);
+
+  // Kit trouble shouldn't stop the guide from arriving, so it's logged and the email still goes
+  try {
+    const apiKey = process.env.KIT_API_KEY;
+    const status = apiKey
+      ? await subscribeWithApi(email, firstName, tags, "https://lovemodepod.com/es/volver-al-ruedo", apiKey, { confirmed: true })
+      : 0;
+    if (status !== 200) {
+      console.error(`Kit guide signup failed (${status || "no KIT_API_KEY"}); trying the public form`);
+      if (!(await subscribeWithForm(email, firstName))) console.error("Kit public form signup failed too");
+    }
+  } catch (error) {
+    console.error("Kit guide signup failed", error);
+  }
+
+  try {
+    await sendGuide(email, firstName);
+    return { status: "success" };
+  } catch (error) {
+    console.error("Guide email failed", error);
     return { status: "error", reason: "failed" };
   }
 }

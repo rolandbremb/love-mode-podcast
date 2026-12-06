@@ -35,6 +35,9 @@ export default function Navbar({ showShop = true, showProducts = true, showCours
     return true;
   });
 
+  // The guide page asks for one thing only, so it shows just the logo
+  const focused = pathname === "/volver-al-ruedo";
+
   const otherLocale = locale === "en" ? "es" : "en";
   const switchLabel = otherLocale === "en" ? "Switch to English" : "Cambiar a español";
 
@@ -50,7 +53,7 @@ export default function Navbar({ showShop = true, showProducts = true, showCours
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden items-center gap-9 md:flex">
+        <div className={focused ? "hidden" : "hidden items-center gap-9 md:flex"}>
           {navItems.map(({ key, href }) => {
             const active = pathname === href;
             return (
@@ -80,7 +83,7 @@ export default function Navbar({ showShop = true, showProducts = true, showCours
         </div>
 
         {/* Mobile: locale toggle + menu */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className={focused ? "hidden" : "flex items-center gap-2 md:hidden"}>
           <button
             type="button"
             onClick={switchLocale}

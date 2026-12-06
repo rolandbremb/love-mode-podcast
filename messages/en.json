@@ -139,7 +139,7 @@
     "newsOptions": [
       "Love Mode episodes and news",
       "Meetups and community",
-      "Getting back out there after divorce"
+      "Volver al Ruedo: free guide + course waitlist (in Spanish)"
     ],
     "newsCta": "Keep me posted",
     "brandsShort": "For brands that connect with this world: podcast integrations, social content and campaigns that give something back to our community.",
@@ -448,14 +448,6 @@
     "close": "Close"
   },
   "lista": {
-    "volver": {
-      "title": "Volver al ruedo. 💌",
-      "intro": [
-        "I'm preparing Volver al ruedo, a course for dating again and starting over in love, at your own pace.",
-        "Leave your email to join the waitlist. I'll let you know when the course opens and, in the meantime, share resources about love, dating and relationships."
-      ],
-      "successBody": "So glad to have you here. Check your email to confirm your subscription, and I'll let you know as soon as the course opens. If you don't see it in a few minutes, check spam or Promotions."
-    },
     "title": "This is just the beginning. 💌",
     "intro": [
       "I'm preparing lovely things for this community and I'd love to share them with you.",
@@ -477,5 +469,58 @@
     "country": "Country",
     "phoneInvalid": "This doesn't look like a valid mobile number for {country}. Check the digits or the country.",
     "phoneConfirm": "I'll message you at {number}"
+  },
+  "volverAlRuedo": {
+    "metaTitle": "El mapa para volver al ruedo: guía gratis",
+    "eyebrow": "GUÍA GRATIS · LOVE MODE",
+    "title": "El mapa para volver al ruedo",
+    "subtitle": "Dónde conocer gente después de los 30, tu mix de apps y eventos para solteros y un plan para este mes. Gratis, directo a tu correo.",
+    "name": "Tu nombre",
+    "email": "Tu correo",
+    "cta": "Quiero mi mapa",
+    "finePrint": "Te llega al instante. Además, quedas en la lista de espera de Volver al Ruedo, mi curso que abre en febrero. Te puedes dar de baja cuando quieras.",
+    "privacy": "Política de privacidad",
+    "coverAlt": "Portada de la guía El mapa para volver al ruedo, by Andrea Moreno",
+    "forTitle": "Esta guía es para ti si…",
+    "forItems": [
+      "Te separaste, te divorciaste o llevas tiempo soltera.",
+      "Las apps de citas te parecen otro planeta.",
+      "Tus amigas están en pareja y ya no sabes con quién salir.",
+      "Quieres volver a salir, pero no sabes por dónde empezar."
+    ],
+    "insideTitle": "Lo que vas a encontrar",
+    "insideItems": [
+      {
+        "bold": "12 lugares donde sí se conoce gente,",
+        "rest": "más allá de las apps."
+      },
+      {
+        "bold": "Tu mix: una app + un evento.",
+        "rest": "Qué app elegir y dónde encontrar eventos para solteros."
+      },
+      {
+        "bold": "Tu Exposure Map,",
+        "rest": "una semana a la vez."
+      },
+      {
+        "bold": "Qué decir cuando ya estás ahí:",
+        "rest": "frases para romper el hielo en una clase, un evento o un cumpleaños."
+      },
+      {
+        "bold": "Tu mapa del mes,",
+        "rest": "para llenar a mano o en tu teléfono."
+      }
+    ],
+    "aboutTitle": "Hola, mi caballota",
+    "aboutBody": "Soy Andrea Moreno Porto, periodista colombiana y creadora de Love Mode. En 2018 me separé y me tocó volver al ruedo: apps, <i>ghosting</i>, <i>situationship</i> y unas reglas que nadie me había explicado. Hoy estoy casada por segunda vez y acompaño a mujeres que están volviendo a empezar. Créeme: vale la pena.",
+    "aboutAlt": "Andrea Moreno Porto, creadora de Love Mode",
+    "courseTitle": "En febrero abro Volver al Ruedo",
+    "courseBody": "Un curso a tu ritmo para mujeres de 30 a 45 años que quieren volver a salir: dónde conocer gente, cómo usar las apps, coquetear otra vez, tu primera cita y cómo salir sin perderte a ti misma. Las de la lista de espera se enteran primero, y con un regalito que solo tendrá la lista.",
+    "closingTitle": "A las probabilidades hay que ayudarlas a encontrarnos.",
+    "closingBody": "Empieza hoy con tu mapa.",
+    "successTitle": "¡Listo! Revisa tu correo, tu mapa ya va en camino 💌",
+    "successHint": "Si no lo ves en unos minutos, revisa spam o Promociones.",
+    "instagram": "Sígueme en Instagram",
+    "banner": "¿Quieres volver a salir? Descarga gratis El mapa para volver al ruedo"
   }
 }

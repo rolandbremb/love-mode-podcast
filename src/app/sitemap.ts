@@ -50,7 +50,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  return pages.flatMap(({ path, ...details }) =>
+  // The free guide page is in Spanish only
+  const spanishOnly: MetadataRoute.Sitemap = [{ url: `${siteUrl}/es/volver-al-ruedo`, priority: 0.7, changeFrequency: "monthly" }];
+
+  return spanishOnly.concat(pages.flatMap(({ path, ...details }) =>
     routing.locales.map((locale) => ({
       url: `${siteUrl}/${locale}${path}`,
       ...details,
@@ -61,5 +64,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
       },
     }))
-  );
+  ));
 }

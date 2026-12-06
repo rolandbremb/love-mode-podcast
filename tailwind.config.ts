@@ -11,6 +11,8 @@ const config: Config = {
       colors: {
         // Postcards: Andrea's tangerine and bubblegum, inked in warm plum on blush paper
         shell: "#fff2ec",
+        // The guide's paper colour (El mapa para volver al ruedo, /volver-al-ruedo)
+        cream: "#fff5e6",
         peach: "#ffe0d6",
         bubblegum: "#ffcafd",
         tangerine: {
